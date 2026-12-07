@@ -4,7 +4,8 @@ import createWebSocket from './websocket/websocket'
 import { WebSocketGateway } from './websocket/WebSocketGateway'
 import { ConnectionRegistry } from './websocket/ConnectionRegistry'
 import helmet from 'helmet'
-import type { WsMessage } from './types/wsMessage'
+import type { MessageType, WsMessage } from './types/wsMessage'
+import { wsMessageHandler } from './websocket/handler'
 
 const app = express()
 
@@ -19,9 +20,10 @@ export const connectionRegistry = new ConnectionRegistry()
 export const webSocketGateway = new WebSocketGateway(wsServer, connectionRegistry)
 
 app.post('/messages/redirect', (request, response) => {
-    const { userId, message } = request.body as {
+    const { userId, message, messageType } = request.body as {
+        messageType: MessageType
         userId?: string
-        message?: string
+        message?: string,
     }
 
     if (!userId || userId.length < 5 || typeof message !== 'string') {
@@ -32,7 +34,7 @@ app.post('/messages/redirect', (request, response) => {
     }
 
     const wsMessage: WsMessage = {
-        messageType: 'mediaPlayPause',
+        messageType: messageType,
         headers: {
             userId,
             platform: 'api'
@@ -41,8 +43,8 @@ app.post('/messages/redirect', (request, response) => {
             message
         }
     }
-
-    webSocketGateway.sendToUser(wsMessage)
+    wsMessageHandler(wsMessage)
+    // webSocketGateway.sendToUser(wsMessage)
 
     response.status(202).json({
         message: 'Mensagem encaminhada para as conexões WebSocket'

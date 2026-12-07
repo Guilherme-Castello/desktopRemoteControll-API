@@ -8,7 +8,7 @@ function getMessageType(wsMessage: WsMessage){
 }
 
 function shouldRedirectMessage(messageType: MessageType) {
-    return ['redirectMessage', 'mediaPlayPause'].includes(messageType)
+    return ['redirectMessage', 'mediaPlayPause', 'volumeUp', 'volumeDown', 'volumeDefine'].includes(messageType)
 }
 
 export function wsMessageHandler(wsMessage: WsMessage, ws?: WebSocket){
